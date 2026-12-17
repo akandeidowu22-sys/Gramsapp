@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gramsapp — AI & App Directory</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --card: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #2f81f7;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 16px; max-width: 720px; margin: 0 auto; }
+    header { margin-bottom: 16px; }
+    h1 { font-size: 1.5rem; margin-bottom: 4px; }
+    p.sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 12px; }
+    input#search {
+      width: 100%; padding: 10px 12px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--card); color: var(--text);
+      font-size: 1rem; margin-bottom: 12px;
+    }
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .btn {
+      padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); font-size: 0.85rem; cursor: pointer;
+    }
+    .btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .grid { display: grid; gap: 12px; }
+    .item {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .item-title { font-weight: 600; font-size: 1rem; margin-bottom: 4px; }
+    .item-desc { color: var(--muted); font-size: 0.85rem; margin-bottom: 6px; }
+    .tag { font-size: 0.75rem; color: var(--accent); }
+    a.open-btn {
+      text-decoration: none; background: #21262d; color: var(--text);
+      border: 1px solid var(--border); padding: 8px 12px; border-radius: 8px;
+      font-size: 0.85rem; white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Gramsapp</h1>
+    <p class="sub">Personal AI Video &amp; Text-to-Video AI Directory</p>
+    <input id="search" type="text" placeholder="Search tools..." />
+    <div class="filters" id="filters"></div>
+  </header>
+  <main class="grid" id="list"></main>
+
+  <script>
+    const TOOLS = [
+      { name: "Google Veo / Flow", cat: "Text-to-Video AI", desc: "Generate video clips from text prompts with audio.", url: "https://labs.google" },
+      { name: "Kling AI", cat: "Text-to-Video AI", desc: "Text-to-video and image-to-video generation with free credits.", url: "https://klingai.com" },
+      { name: "Hailuo AI (MiniMax)", cat: "AI Video", desc: "Short AI video clips from text or image prompts.", url: "https://hailuoai.video" },
+      { name: "Runway", cat: "AI Video", desc: "Creative video generation, motion tools, and video editing.", url: "https://runwayml.com" },
+      { name: "InVideo AI", cat: "Text-to-Video AI", desc: "Turn prompts or scripts into social videos with voiceover.", url: "https://invideo.io" },
+      { name: "Canva Video Generator", cat: "AI Video", desc: "Text-to-video clips and templates inside Canva.", url: "https://www.canva.com/features/ai-video-generator/" }
+    ];
+
+    const categories = ["All", ...new Set(TOOLS.map(t => t.cat))];
+    let activeCat = "All";
+
+    const filtersEl = document.getElementById("filters");
+    const listEl = document.getElementById("list");
+    const searchEl = document.getElementById("search");
+
+    function renderFilters() {
+      filtersEl.innerHTML = "";
+      categories.forEach(cat => {
+        const b = document.createElement("button");
+        b.className = "btn" + (cat === activeCat ? " active" : "");
+        b.textContent = cat;
+        b.onclick = () => { activeCat = cat; renderFilters(); renderList(); };
+        filtersEl.appendChild(b);
+      });
+    }
+
+    function renderList() {
+      const q = searchEl.value.trim().toLowerCase();
+      const filtered = TOOLS.filter(t => {
+        const matchCat = activeCat === "All" || t.cat === activeCat;
+        const matchQ = !q || t.name.toLowerCase().includes(q) || t.desc.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      listEl.innerHTML = filtered.map(t => `
+        <div class="item">
+          <div>
+            <div class="item-title">${t.name}</div>
+            <div class="item-desc">${t.desc}</div>
+            <div class="tag">${t.cat}</div>
+          </div>
+          <a class="open-btn" href="${t.url}" target="_blank" rel="noopener noreferrer">Open</a>
+        </div>
+      `).join("") || `<p class="sub">No matching tools found.</p>`;
+    }
+
+    searchEl.addEventListener("input", renderList);
+    renderFilters();
+    renderList();
+  </script>
+</body>
+  </html>
+  
